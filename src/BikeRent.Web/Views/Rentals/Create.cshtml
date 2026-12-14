@@ -1,0 +1,58 @@
+@model RentalCreateViewModel
+@{
+    ViewData["Title"] = "Нова оренда";
+}
+<h1 class="page-title" id="page-title">Оформлення оренди</h1>
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post" id="rental-form" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" id="validation-summary" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="CustomerId" class="form-label"></label>
+                <select asp-for="CustomerId" class="form-select" asp-items="Model.Customers">
+                    <option value="">— оберіть клієнта —</option>
+                </select>
+                <span asp-validation-for="CustomerId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="BikeId" class="form-label"></label>
+                <select asp-for="BikeId" class="form-select">
+                    <option value="">— оберіть доступний велосипед —</option>
+                    @foreach (var bike in Model.AvailableBikes)
+                    {
+                        <option value="@bike.Id" data-rate="@bike.HourlyRate" data-type="@bike.Type" selected="@(Model.BikeId == bike.Id)">
+                            @bike.Model (@bike.Type.GetDisplayName(), @bike.HourlyRate грн/год)
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="BikeId" class="text-danger"></span>
+                @if (!Model.AvailableBikes.Any())
+                {
+                    <div class="form-text text-warning" id="no-available-bikes">Зараз немає доступних велосипедів.</div>
+                }
+            </div>
+            <div class="mb-3">
+                <label asp-for="PlannedHours" class="form-label"></label>
+                <input asp-for="PlannedHours" class="form-control" type="number" />
+                <div class="form-text">Від @BusinessRules.MinRentalHours до @BusinessRules.MaxRentalHours год. Кожна година прострочення — тариф × 1,5.</div>
+                <span asp-validation-for="PlannedHours" class="text-danger"></span>
+            </div>
+            <div class="mb-3 p-2 bg-white border rounded">
+                Попередня вартість: <strong id="cost-preview">—</strong>
+            </div>
+            <button type="submit" class="btn btn-success" id="start-rental">Видати велосипед</button>
+            <a asp-action="Index" class="btn btn-link">Скасувати</a>
+        </form>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-body small text-muted">
+            <h2 class="h6 text-body">Правила прокату</h2>
+            <ul class="mb-0">
+                <li>Одночасно в клієнта може бути не більше @BusinessRules.MaxActiveRentalsPerCustomer велосипедів.</li>
+                <li>Електровелосипеди видаються з @BusinessRules.MinElectricBikeAge років.</li>
+                <li>Після @BusinessRules.LoyaltyRentalsThreshold завершених оренд діє знижка @BusinessRules.LoyaltyDiscountPercent.ToString("0")%.</li>
+            </ul>
+        </div></div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

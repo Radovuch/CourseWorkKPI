@@ -1,0 +1,58 @@
+@model CustomerDetailsViewModel
+@{
+    var c = Model.Customer;
+    ViewData["Title"] = c.FullName;
+}
+<div class="d-flex justify-content-between align-items-center">
+    <h1 class="page-title" id="page-title">@c.FullName</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-success" id="rent-for-customer" asp-controller="Rentals" asp-action="Create" asp-route-customerId="@c.Id">Оформити оренду</a>
+        <a class="btn btn-outline-secondary" id="edit-customer" asp-action="Edit" asp-route-id="@c.Id">Редагувати</a>
+        <a class="btn btn-outline-danger" id="delete-customer" asp-action="Delete" asp-route-id="@c.Id">Видалити</a>
+    </div>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Телефон</dt><dd class="col-sm-8" id="customer-phone">@c.Phone</dd>
+        <dt class="col-sm-4">Дата народження</dt><dd class="col-sm-8">@c.BirthDate.ToString("dd.MM.yyyy") (<span id="customer-age">@Model.Age</span> р.)</dd>
+        <dt class="col-sm-4">Завершених оренд</dt><dd class="col-sm-8" id="customer-completed">@Model.CompletedRentals</dd>
+        <dt class="col-sm-4">Статус</dt>
+        <dd class="col-sm-8">
+            @if (Model.IsLoyal)
+            {
+                <span class="badge bg-success" id="loyalty-badge">Постійний клієнт — знижка @BusinessRules.LoyaltyDiscountPercent.ToString("0")%</span>
+            }
+            else
+            {
+                <span class="text-muted" id="loyalty-progress">До знижки залишилось оренд: @(BusinessRules.LoyaltyRentalsThreshold - Model.CompletedRentals)</span>
+            }
+        </dd>
+    </dl>
+</div></div>
+
+<h2 class="h5">Історія оренд</h2>
+@if (!Model.History.Any())
+{
+    <p class="text-muted" id="no-history">Клієнт ще не орендував велосипеди.</p>
+}
+else
+{
+    <table class="table table-sm bg-white" id="customer-history">
+        <thead><tr><th>№</th><th>Велосипед</th><th>Початок</th><th>Год</th><th>Сума</th><th>Стан</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.History)
+        {
+            <tr>
+                <td><a asp-controller="Rentals" asp-action="Details" asp-route-id="@r.Id">@r.Id</a></td>
+                <td>@r.Bike?.Model</td>
+                <td>@r.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@(r.ActualHours ?? r.PlannedHours)</td>
+                <td>@(r.TotalCost.HasValue ? r.TotalCost.Value.ToString("0.00") + " грн" : "—")</td>
+                <td><partial name="_StatusBadge" model="r.Status" /></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+<a asp-action="Index" class="btn btn-link px-0">← До списку клієнтів</a>

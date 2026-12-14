@@ -1,0 +1,14 @@
+@model Customer
+@{
+    ViewData["Title"] = "Видалення клієнта";
+}
+<h1 class="page-title" id="page-title">Видалити клієнта?</h1>
+<div class="card mb-3"><div class="card-body">
+    <p class="mb-1"><strong>ПІБ:</strong> <span id="delete-name">@Model.FullName</span></p>
+    <p class="mb-0"><strong>Телефон:</strong> @Model.Phone</p>
+</div></div>
+<p class="text-muted">Разом із клієнтом буде видалено історію його оренд.</p>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger" id="confirm-delete">Так, видалити</button>
+    <a asp-action="Index" class="btn btn-link" id="cancel-delete">Скасувати</a>
+</form>

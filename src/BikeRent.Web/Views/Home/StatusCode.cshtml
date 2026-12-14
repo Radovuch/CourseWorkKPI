@@ -1,0 +1,17 @@
+@{
+    var statusCode = ViewData["Code"] as int? ?? 0;
+    ViewData["Title"] = statusCode == 404 ? "Сторінку не знайдено" : "Помилка";
+}
+<div class="text-center py-5">
+    <div class="display-3 text-muted">@statusCode</div>
+    @if (statusCode == 404)
+    {
+        <h1 class="page-title" id="not-found-title">Сторінку не знайдено</h1>
+        <p>Можливо, запис видалено або посилання застаріло.</p>
+    }
+    else
+    {
+        <h1 class="page-title" id="status-title">Не вдалося виконати запит</h1>
+    }
+    <a class="btn btn-outline-success" asp-controller="Home" asp-action="Index">На головну</a>
+</div>

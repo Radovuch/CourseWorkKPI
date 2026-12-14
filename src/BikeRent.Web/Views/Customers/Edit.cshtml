@@ -1,0 +1,13 @@
+@model Customer
+@{
+    ViewData["Title"] = "Редагування клієнта";
+}
+<h1 class="page-title" id="page-title">Редагування: @Model.FullName</h1>
+<div class="row"><div class="col-md-6">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" id="customer-form" novalidate>
+        <partial name="_CustomerForm" model="Model" />
+        <button type="submit" class="btn btn-success" id="save-customer">Зберегти зміни</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Скасувати</a>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

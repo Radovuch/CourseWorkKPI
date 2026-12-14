@@ -1,0 +1,53 @@
+@model Rental
+@{
+    ViewData["Title"] = $"Оренда №{Model.Id}";
+}
+<div class="d-flex justify-content-between align-items-center">
+    <h1 class="page-title" id="page-title">Оренда №<span id="rental-id">@Model.Id</span></h1>
+    @if (Model.Status == RentalStatus.Active)
+    {
+        <a class="btn btn-success" id="return-bike" asp-action="Return" asp-route-id="@Model.Id">Повернути велосипед</a>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-5">Стан</dt><dd class="col-7" id="rental-status"><partial name="_StatusBadge" model="Model.Status" /></dd>
+                <dt class="col-5">Клієнт</dt>
+                <dd class="col-7"><a id="rental-customer" asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.Customer?.FullName</a></dd>
+                <dt class="col-5">Велосипед</dt>
+                <dd class="col-7"><a id="rental-bike" asp-controller="Bikes" asp-action="Details" asp-route-id="@Model.BikeId">@Model.Bike?.Model</a></dd>
+                <dt class="col-5">Тариф</dt><dd class="col-7" id="rental-rate">@Model.HourlyRate грн/год</dd>
+                <dt class="col-5">Початок</dt><dd class="col-7">@Model.StartTime.ToString("dd.MM.yyyy HH:mm")</dd>
+                <dt class="col-5">Заплановано</dt><dd class="col-7" id="planned-hours">@Model.PlannedHours год</dd>
+                @if (Model.EndTime.HasValue)
+                {
+                    <dt class="col-5">Завершення</dt><dd class="col-7">@Model.EndTime.Value.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-5">Фактично</dt><dd class="col-7" id="actual-hours">@Model.ActualHours год</dd>
+                }
+            </dl>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6">Вартість</h2>
+            @if (Model.Status == RentalStatus.Active)
+            {
+                <p class="mb-0">Попередня вартість: <strong id="estimated-cost">@Model.EstimatedCost.ToString("0.00") грн</strong></p>
+                <p class="text-muted small mb-0">Остаточна сума буде розрахована під час повернення.</p>
+            }
+            else
+            {
+                <table class="table table-sm cost-table mb-0" id="cost-breakdown">
+                    <tr><td>Базова вартість (@Model.PlannedHours год × @Model.HourlyRate грн)</td><td id="base-cost">@Model.BaseCost.ToString("0.00") грн</td></tr>
+                    <tr><td>Знижка постійного клієнта</td><td id="discount">@Model.DiscountPercent.ToString("0")%</td></tr>
+                    <tr><td>Штраф за прострочення</td><td id="penalty">@Model.Penalty.ToString("0.00") грн</td></tr>
+                    <tr class="cost-total"><td>До сплати</td><td id="total-cost">@(Model.TotalCost?.ToString("0.00")) грн</td></tr>
+                </table>
+            }
+        </div></div>
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-link px-0 mt-3">← До списку оренд</a>

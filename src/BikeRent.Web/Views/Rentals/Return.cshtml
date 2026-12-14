@@ -1,0 +1,28 @@
+@model RentalReturnViewModel
+@{
+    var r = Model.Rental!;
+    ViewData["Title"] = "Повернення велосипеда";
+}
+<h1 class="page-title" id="page-title">Повернення велосипеда</h1>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3"><div class="card-body">
+            <p class="mb-1"><strong>Оренда №@r.Id:</strong> @r.Bike?.Model</p>
+            <p class="mb-1"><strong>Клієнт:</strong> @r.Customer?.FullName</p>
+            <p class="mb-0"><strong>Заплановано:</strong> <span id="return-planned">@r.PlannedHours</span> год за тарифом @r.HourlyRate грн/год</p>
+        </div></div>
+        <form asp-action="Return" method="post" id="return-form" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" id="validation-summary" role="alert"></div>
+            <input type="hidden" asp-for="RentalId" />
+            <div class="mb-3">
+                <label asp-for="ActualHours" class="form-label"></label>
+                <input asp-for="ActualHours" class="form-control" type="number" />
+                <div class="form-text">Якщо фактичний час більший за запланований, кожна додаткова година коштує @((r.HourlyRate * BusinessRules.LatePenaltyMultiplier).ToString("0.00")) грн.</div>
+                <span asp-validation-for="ActualHours" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-success" id="confirm-return">Прийняти велосипед</button>
+            <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-link">Скасувати</a>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

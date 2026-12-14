@@ -1,0 +1,46 @@
+@model RentalIndexViewModel
+@{
+    ViewData["Title"] = "Оренди";
+}
+<div class="d-flex justify-content-between align-items-center">
+    <h1 class="page-title" id="page-title">Оренди</h1>
+    <a class="btn btn-success" id="new-rental" asp-action="Create">Нова оренда</a>
+</div>
+
+<ul class="nav nav-pills mb-3" id="rental-filter">
+    <li class="nav-item"><a class="nav-link @(Model.Status == null ? "active" : "")" id="filter-all" asp-action="Index">Усі</a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Status == RentalStatus.Active ? "active" : "")" id="filter-active" asp-action="Index" asp-route-status="Active">Активні</a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Status == RentalStatus.Completed ? "active" : "")" id="filter-completed" asp-action="Index" asp-route-status="Completed">Завершені</a></li>
+</ul>
+
+@if (!Model.Rentals.Any())
+{
+    <p class="text-muted" id="no-rentals">Оренд не знайдено.</p>
+}
+else
+{
+    <table class="table table-hover bg-white" id="rentals-table">
+        <thead><tr><th>№</th><th>Клієнт</th><th>Велосипед</th><th>Початок</th><th>Год</th><th>Сума</th><th>Стан</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Rentals)
+        {
+            <tr class="rental-row" data-rental-id="@r.Id">
+                <td>@r.Id</td>
+                <td class="rental-customer">@r.Customer?.FullName</td>
+                <td class="rental-bike">@r.Bike?.Model</td>
+                <td>@r.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@(r.ActualHours ?? r.PlannedHours)</td>
+                <td class="rental-total">@(r.TotalCost.HasValue ? r.TotalCost.Value.ToString("0.00") + " грн" : "—")</td>
+                <td class="rental-status"><partial name="_StatusBadge" model="r.Status" /></td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary btn-details" asp-action="Details" asp-route-id="@r.Id">Деталі</a>
+                    @if (r.Status == RentalStatus.Active)
+                    {
+                        <a class="btn btn-sm btn-success btn-return" asp-action="Return" asp-route-id="@r.Id">Повернути</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

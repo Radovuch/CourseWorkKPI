@@ -1,0 +1,65 @@
+@model BikeIndexViewModel
+@{
+    ViewData["Title"] = "Велосипеди";
+}
+<div class="d-flex justify-content-between align-items-center">
+    <h1 class="page-title" id="page-title">Велосипеди</h1>
+    <a class="btn btn-success" id="add-bike" asp-action="Create">Додати велосипед</a>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3" id="filter-form">
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label" for="filter-type">Тип</label>
+        <select class="form-select" id="filter-type" name="type" asp-items="Html.GetEnumSelectList<BikeType>()">
+            <option value="">Усі типи</option>
+        </select>
+    </div>
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label" for="filter-status">Стан</label>
+        <select class="form-select" id="filter-status" name="status" asp-items="Html.GetEnumSelectList<BikeStatus>()">
+            <option value="">Усі стани</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-success" id="apply-filter">Застосувати</button>
+        <a class="btn btn-link" id="reset-filter" asp-action="Index">Скинути</a>
+    </div>
+</form>
+
+@if (!Model.Bikes.Any())
+{
+    <p class="text-muted" id="no-bikes">За вибраними умовами велосипедів не знайдено.</p>
+}
+else
+{
+    <p class="text-muted small" id="bikes-count">Знайдено: @Model.Bikes.Count</p>
+    <table class="table table-hover bg-white" id="bikes-table">
+        <thead>
+            <tr><th>Модель</th><th>Тип</th><th>Тариф</th><th>Стан</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var bike in Model.Bikes)
+        {
+            <tr class="bike-row" data-bike-id="@bike.Id">
+                <td class="bike-model">@bike.Model</td>
+                <td class="bike-type">@bike.Type.GetDisplayName()</td>
+                <td class="bike-rate">@bike.HourlyRate грн/год</td>
+                <td class="bike-status"><partial name="_StatusBadge" model="bike.Status" /></td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary btn-details" asp-action="Details" asp-route-id="@bike.Id">Деталі</a>
+                    <a class="btn btn-sm btn-outline-secondary btn-edit" asp-action="Edit" asp-route-id="@bike.Id">Редагувати</a>
+                    <a class="btn btn-sm btn-outline-danger btn-delete" asp-action="Delete" asp-route-id="@bike.Id">Видалити</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <script>
+        // Відновлюємо вибрані фільтри після перезавантаження сторінки
+        document.getElementById('filter-type').value = '@(Model.Type.HasValue ? ((int)Model.Type.Value).ToString() : "")';
+        document.getElementById('filter-status').value = '@(Model.Status.HasValue ? ((int)Model.Status.Value).ToString() : "")';
+    </script>
+}

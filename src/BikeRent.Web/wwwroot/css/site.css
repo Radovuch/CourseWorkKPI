@@ -1,0 +1,29 @@
+html { font-size: 15px; position: relative; min-height: 100%; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+body { margin-bottom: 70px; background: #f6f7f9; }
+
+.navbar-brand .brand-mark { display: inline-block; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: #1f7a4d; color: #fff; text-align: center; line-height: 1.6rem; font-size: .9rem; margin-right: .4rem; }
+
+.page-title { font-weight: 600; margin-bottom: 1rem; }
+.card-stat { border: 0; border-left: 4px solid #1f7a4d; }
+.card-stat .stat-value { font-size: 1.8rem; font-weight: 600; }
+.card-stat.stat-warn { border-left-color: #d08a00; }
+.card-stat.stat-busy { border-left-color: #2a63c7; }
+
+.table thead th { white-space: nowrap; }
+.badge-status-Available, .badge-status-Completed { background: #1f7a4d; }
+.badge-status-Rented, .badge-status-Active { background: #2a63c7; }
+.badge-status-Maintenance { background: #d08a00; }
+
+.cost-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.cost-total td { font-weight: 700; border-top: 2px solid #333; }
+
+.btn:focus, .btn:active:focus, .form-control:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #1f7a4d66; }
+
+.footer { position: absolute; bottom: 0; width: 100%; line-height: 60px; background: #fff; }
+
+/* Порожній блок помилок форми не показуємо */
+.validation-summary-valid { display: none; }
+.validation-summary-errors ul { margin-bottom: 0; padding-left: 1.1rem; }

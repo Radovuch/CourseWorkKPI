@@ -1,0 +1,19 @@
+@model Bike
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" id="validation-summary" role="alert"></div>
+<input type="hidden" asp-for="Id" />
+<div class="mb-3">
+    <label asp-for="Model" class="form-label"></label>
+    <input asp-for="Model" class="form-control" placeholder="Наприклад, Trek FX 2" />
+    <span asp-validation-for="Model" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Type" class="form-label"></label>
+    <select asp-for="Type" class="form-select" asp-items="Html.GetEnumSelectList<BikeType>()"></select>
+    <span asp-validation-for="Type" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="HourlyRate" class="form-label"></label>
+    <input asp-for="HourlyRate" class="form-control" type="number" min="1" />
+    <div class="form-text">Від @BusinessRules.MinHourlyRate до @BusinessRules.MaxHourlyRate грн за годину.</div>
+    <span asp-validation-for="HourlyRate" class="text-danger"></span>
+</div>

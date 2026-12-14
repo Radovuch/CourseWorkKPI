@@ -1,0 +1,45 @@
+@model CustomerIndexViewModel
+@{
+    ViewData["Title"] = "Клієнти";
+}
+<div class="d-flex justify-content-between align-items-center">
+    <h1 class="page-title" id="page-title">Клієнти</h1>
+    <a class="btn btn-success" id="add-customer" asp-action="Create">Зареєструвати клієнта</a>
+</div>
+
+<form method="get" class="row g-2 mb-3" id="search-form">
+    <div class="col-sm-6 col-md-5">
+        <input type="text" class="form-control" id="search" name="search" value="@Model.Search"
+               placeholder="Пошук за ПІБ або телефоном" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-success" id="search-btn">Знайти</button>
+        <a class="btn btn-link" id="reset-search" asp-action="Index">Скинути</a>
+    </div>
+</form>
+
+@if (!Model.Customers.Any())
+{
+    <p class="text-muted" id="no-customers">Клієнтів не знайдено.</p>
+}
+else
+{
+    <table class="table table-hover bg-white" id="customers-table">
+        <thead><tr><th>ПІБ</th><th>Телефон</th><th>Дата народження</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model.Customers)
+        {
+            <tr class="customer-row" data-customer-id="@c.Id">
+                <td class="customer-name">@c.FullName</td>
+                <td class="customer-phone">@c.Phone</td>
+                <td>@c.BirthDate.ToString("dd.MM.yyyy")</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary btn-details" asp-action="Details" asp-route-id="@c.Id">Деталі</a>
+                    <a class="btn btn-sm btn-outline-secondary btn-edit" asp-action="Edit" asp-route-id="@c.Id">Редагувати</a>
+                    <a class="btn btn-sm btn-outline-danger btn-delete" asp-action="Delete" asp-route-id="@c.Id">Видалити</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

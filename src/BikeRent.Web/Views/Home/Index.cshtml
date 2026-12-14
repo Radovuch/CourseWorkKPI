@@ -1,0 +1,75 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Головна";
+}
+<h1 class="page-title" id="page-title">Прокат велосипедів</h1>
+<p class="text-muted">Стан пункту прокату на сьогодні.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card card-stat h-100"><div class="card-body">
+            <div class="text-muted small">Доступно</div>
+            <div class="stat-value" id="stat-available">@Model.AvailableBikes</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card card-stat stat-busy h-100"><div class="card-body">
+            <div class="text-muted small">В оренді</div>
+            <div class="stat-value" id="stat-rented">@Model.RentedBikes</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card card-stat stat-warn h-100"><div class="card-body">
+            <div class="text-muted small">На ТО</div>
+            <div class="stat-value" id="stat-maintenance">@Model.MaintenanceBikes</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card card-stat stat-busy h-100"><div class="card-body">
+            <div class="text-muted small">Активні оренди</div>
+            <div class="stat-value" id="stat-active-rentals">@Model.ActiveRentals</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card card-stat h-100"><div class="card-body">
+            <div class="text-muted small">Клієнтів</div>
+            <div class="stat-value" id="stat-customers">@Model.CustomersCount</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card card-stat h-100"><div class="card-body">
+            <div class="text-muted small">Виручка сьогодні</div>
+            <div class="stat-value" id="stat-revenue">@Model.RevenueToday.ToString("0.00") <small class="fs-6 text-muted">грн</small></div>
+        </div></div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-4">
+    <a class="btn btn-success" id="quick-new-rental" asp-controller="Rentals" asp-action="Create">Оформити оренду</a>
+    <a class="btn btn-outline-secondary" id="quick-add-bike" asp-controller="Bikes" asp-action="Create">Додати велосипед</a>
+    <a class="btn btn-outline-secondary" id="quick-add-customer" asp-controller="Customers" asp-action="Create">Зареєструвати клієнта</a>
+</div>
+
+<h2 class="h5">Останні оренди</h2>
+@if (!Model.LatestRentals.Any())
+{
+    <p class="text-muted" id="no-rentals">Оренд ще немає.</p>
+}
+else
+{
+    <table class="table table-sm bg-white" id="latest-rentals">
+        <thead><tr><th>№</th><th>Клієнт</th><th>Велосипед</th><th>Початок</th><th>Стан</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.LatestRentals)
+        {
+            <tr>
+                <td><a asp-controller="Rentals" asp-action="Details" asp-route-id="@r.Id">@r.Id</a></td>
+                <td>@r.Customer?.FullName</td>
+                <td>@r.Bike?.Model</td>
+                <td>@r.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                <td><partial name="_StatusBadge" model="r.Status" /></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

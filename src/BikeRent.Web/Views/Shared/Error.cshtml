@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Помилка";
+}
+<h1 class="text-danger page-title" id="error-title">Сталася помилка</h1>
+<p>Під час обробки запиту виникла непередбачена помилка. Спробуйте повернутися на <a asp-controller="Home" asp-action="Index">головну сторінку</a>.</p>
+@if (ViewData["RequestId"] is string requestId)
+{
+    <p class="text-muted small">Код запиту: <code>@requestId</code></p>
+}
